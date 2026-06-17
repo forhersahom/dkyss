@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>for you 🐦💚</title>
+<style>
+  :root{
+    --bg1:#0d0d0f;
+    --bg2:#16161a;
+    --text:#f3f1ec;
+    --muted:rgba(243,241,236,.55);
+    --accent:#d39aa1;   /* soft muted rose — the only accent */
+    --line:rgba(243,241,236,.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;user-select:none;}
+  html,body{height:100%;overflow:hidden;}
+  body{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    background:radial-gradient(circle at 50% 25%, var(--bg2), var(--bg1) 75%);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    touch-action:manipulation;
+    overscroll-behavior:none;
+  }
+  /* faint stars */
+  .stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+  .star{position:absolute;width:2px;height:2px;background:var(--text);border-radius:50%;opacity:.5;animation:tw 4s infinite ease-in-out;}
+  @keyframes tw{0%,100%{opacity:.08;transform:scale(.6);}50%{opacity:.4;transform:scale(1.1);}}
+
+  /* layers */
+  #birds,#hearts{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+  .bird{position:absolute;font-size:28px;will-change:transform;opacity:.9;}
+  .heart{position:absolute;bottom:-40px;font-size:22px;animation:rise linear forwards;}
+  @keyframes rise{to{transform:translateY(-115vh) rotate(360deg);opacity:0;}}
+
+  /* start screen */
+  #start{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:26px;text-align:center;
+    padding:24px;overflow:hidden;
+    background:radial-gradient(circle at 50% 30%, var(--bg2), var(--bg1) 75%);}
+  /* slow breathing glow behind the start content */
+  #start::before{content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 38%, rgba(211,154,161,.16), transparent 58%);
+    animation:breathe 6s ease-in-out infinite;}
+  @keyframes breathe{0%,100%{opacity:.45;transform:scale(1);}50%{opacity:1;transform:scale(1.12);}}
+
+  #start>*{position:relative;opacity:0;animation:rise1 1s ease forwards;}
+  #start h1{font-size:clamp(28px,8vw,52px);font-weight:600;letter-spacing:.5px;color:var(--text);
+    animation:rise1 1s ease forwards, drift 5s ease-in-out 1s infinite;}
+  #start p{color:var(--muted);max-width:480px;line-height:1.6;padding:0 6px;font-size:clamp(14px,4vw,16px);font-weight:300;}
+  #start p:nth-of-type(1){animation-delay:.35s;}
+  #startBtn{
+    cursor:pointer;font-size:clamp(15px,4.5vw,17px);font-weight:500;color:var(--text);
+    padding:15px 38px;border-radius:999px;
+    background:transparent;border:1px solid var(--accent);letter-spacing:.5px;
+    transition:background .25s, color .25s, box-shadow .25s;
+    animation:rise1 1s ease .6s forwards, pulseRing 2.6s ease-in-out 1.6s infinite;}
+  #startBtn:active{background:var(--accent);color:var(--bg1);}
+  #start p:last-of-type{animation-delay:.85s;}
+  @keyframes rise1{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes drift{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+  @keyframes pulseRing{0%,100%{box-shadow:0 0 0 0 rgba(211,154,161,0);}
+    50%{box-shadow:0 0 0 10px rgba(211,154,161,.08), 0 0 26px rgba(211,154,161,.25);}}
+
+  /* stage (whole screen is tappable) */
+  #stage{position:fixed;inset:0;z-index:10;display:flex;align-items:center;
+    justify-content:center;text-align:center;padding:26px;opacity:0;cursor:pointer;}
+  #stage.on{opacity:1;}
+
+  .scene{position:absolute;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:18px;width:100%;max-width:900px;padding:0 6px;
+    opacity:0;transform:translateY(24px) scale(.98);
+    transition:opacity .9s ease, transform .9s ease;pointer-events:none;}
+  .scene.show{opacity:1;transform:translateY(0) scale(1);}
+
+  .phrase{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;
+    font-size:clamp(30px,9vw,64px);font-weight:500;line-height:1.2;}
+  .phrase .ltr{display:inline-block;opacity:0;transform:translateY(28px);
+    animation:drop .7s forwards;}
+  @keyframes drop{to{opacity:1;transform:translateY(0);}}
+  .glow{color:var(--accent);}
+
+  /* typewriter */
+  #compress{font-size:clamp(48px,15vw,140px);font-weight:600;letter-spacing:4px;min-height:1.1em;color:var(--accent);}
+  .caret{display:inline-block;width:.05em;background:var(--accent);
+    margin-left:.04em;animation:blink .9s steps(1) infinite;vertical-align:baseline;}
+  @keyframes blink{0%,50%{opacity:1;}50.01%,100%{opacity:0;}}
+
+  .mwrap{font-size:clamp(36px,11vw,110px);font-weight:600;word-break:break-all;
+    line-height:1;color:var(--accent);}
+
+  .reason{font-size:clamp(24px,6vw,38px);font-weight:500;color:var(--text);
+    animation:rzoom .85s cubic-bezier(.2,.7,.2,1) both;}
+  .reason small{display:block;font-size:.5em;font-weight:300;color:var(--muted);margin-top:14px;line-height:1.5;
+    animation:rzoom .85s cubic-bezier(.2,.7,.2,1) .18s both;}
+  @keyframes rzoom{from{opacity:0;transform:translateY(16px) scale(.96);}to{opacity:1;transform:none;}}
+
+  /* minecraft pixel heart row + photo frame */
+  .mc{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;}
+  .pixheart{width:40px;height:36px;image-rendering:pixelated;}
+  .photo{max-width:min(560px,88vw);width:100%;border:6px solid #4b3b2a;
+    border-radius:6px;image-rendering:pixelated;box-shadow:0 14px 50px rgba(0,0,0,.6);}
+  .photoFallback{width:min(560px,88vw);aspect-ratio:16/9;border:6px solid #4b3b2a;
+    border-radius:6px;background:
+      repeating-linear-gradient(45deg,#5a4632 0 14px,#52402d 14px 28px);
+    display:flex;align-items:center;justify-content:center;color:#e8d9c5;
+    font-family:'Courier New',monospace;font-size:14px;text-align:center;padding:18px;line-height:1.6;}
+  .tag{font-family:'Courier New',monospace;color:#cfcfcf;
+    text-shadow:1px 1px 0 #000;font-size:clamp(14px,4vw,18px);}
+
+  /* controls */
+  #ctrls{position:fixed;bottom:16px;right:16px;z-index:40;display:none;gap:10px;}
+  #ctrls.on{display:flex;}
+  .ctl{cursor:pointer;border:none;background:rgba(255,255,255,.12);
+    color:#fff;backdrop-filter:blur(6px);font-size:14px;font-weight:600;
+    padding:12px 18px;border-radius:999px;transition:background .2s;}
+  .ctl:active{background:rgba(255,255,255,.3);}
+
+  /* tap hint */
+  #hint{position:fixed;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));
+    z-index:30;text-align:center;font-size:14px;letter-spacing:.5px;
+    color:rgba(255,255,255,.65);pointer-events:none;opacity:0;
+    transition:opacity .5s;animation:hintpulse 1.8s ease-in-out infinite;}
+  #hint.on{opacity:1;}
+  @keyframes hintpulse{0%,100%{transform:translateY(0);opacity:.45;}50%{transform:translateY(4px);opacity:.85;}}
+
+  #finalNote{max-width:620px;line-height:1.75;font-size:clamp(15px,4.2vw,22px);
+    opacity:.94;padding:0 6px;}
+  .sig{margin-top:18px;font-style:italic;opacity:.85;}
+  .big{font-size:clamp(30px,9vw,72px);font-weight:900;}
+</style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+  <div id="birds"></div>
+  <div id="hearts"></div>
+
+  <!-- start -->
+  <div id="start">
+    <h1>hey Sahom </h1>
+    <p>it's Abood. i made you a little something um cant do much when u that for<br>turn your sound on, get comfy in bed,<br>and just tap through it. it's all for you.</p>
+    <button id="startBtn"> start </button>
+    <p style="font-size:12px;opacity:.45;">(tap the button so the piano can start)</p>
+  </div>
+
+  <!-- stage -->
+  <div id="stage"></div>
+
+  <div id="hint">tap anywhere to continue ›</div>
+
+  <div id="ctrls">
+    <button class="ctl" id="muteBtn">🔊</button>
+    <button class="ctl" id="replayBtn">↺</button>
+  </div>
+
+<script>
+/* ============ tiny twinkling starfield ============ */
+(function(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<90;i++){
+    const d=document.createElement('div');d.className='star';
+    d.style.left=Math.random()*100+'%';
+    d.style.top=Math.random()*100+'%';
+    d.style.animationDelay=(Math.random()*3)+'s';
+    s.appendChild(d);
+  }
+})();
+
+/* ============ flying birds ============ */
+const birdLayer=document.getElementById('birds');
+const BIRDS=['🐦','🕊️','🐤','🦜','🐦‍⬛'];
+function spawnBird(){
+  const b=document.createElement('div');
+  b.className='bird';
+  b.textContent=BIRDS[Math.floor(Math.random()*BIRDS.length)];
+  const topY=10+Math.random()*70;
+  const dur=9+Math.random()*9;
+  const dir=Math.random()<.5?1:-1;
+  const size=20+Math.random()*22;
+  b.style.fontSize=size+'px';
+  b.style.top=topY+'%';
+  b.style.left=dir>0?'-8%':'108%';
+  b.style.transform=dir>0?'scaleX(1)':'scaleX(-1)';
+  birdLayer.appendChild(b);
+  const startX=dir>0?-8:108, endX=dir>0?112:-12;
+  const startT=performance.now();
+  function fly(t){
+    const p=Math.min(1,(t-startT)/(dur*1000));
+    const x=startX+(endX-startX)*p;
+    const bob=Math.sin(p*Math.PI*8)*3;
+    b.style.left=x+'%';
+    b.style.top=(topY+bob)+'%';
+    if(p<1)requestAnimationFrame(fly); else b.remove();
+  }
+  requestAnimationFrame(fly);
+}
+setInterval(()=>{ if(document.getElementById('stage').classList.contains('on')) spawnBird(); },1700);
+
+/* ============ floating hearts ============ */
+const heartLayer=document.getElementById('hearts');
+function spawnHeart(){
+  const h=document.createElement('div');
+  h.className='heart';
+  h.textContent=['💚','💛','🤍','💗','💖'][Math.floor(Math.random()*5)];
+  h.style.left=Math.random()*100+'%';
+  h.style.fontSize=(16+Math.random()*20)+'px';
+  h.style.animationDuration=(6+Math.random()*5)+'s';
+  heartLayer.appendChild(h);
+  setTimeout(()=>h.remove(),12000);
+}
+
+/* ============ calm, emotional procedural piano (Web Audio) ============ */
+let audioCtx=null, master=null, warmth=null, musicTimers=[], muted=false;
+const NOTE={
+  C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196.00,A3:220.00,B3:246.94,
+  C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,
+  C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00
+};
+function initAudio(){
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  // gentle low-pass for a soft, warm tone
+  warmth=audioCtx.createBiquadFilter();
+  warmth.type='lowpass';
+  warmth.frequency.value=2100;
+  warmth.Q.value=0.3;
+  master=audioCtx.createGain();
+  master.gain.value=0.0;
+  master.connect(warmth);
+  warmth.connect(audioCtx.destination);
+  master.gain.linearRampToValueAtTime(0.62, audioCtx.currentTime+3);
+}
+// soft bell-ish piano note: weak harmonics, slow attack, long gentle release
+function piano(freq,start,dur,vol){
+  if(!audioCtx)return;
+  const t=audioCtx.currentTime+start;
+  const g=audioCtx.createGain();
+  g.connect(master);
+  [[1,vol],[2,vol*0.18],[3,vol*0.06]].forEach(([mult,v])=>{
+    const o=audioCtx.createOscillator();
+    o.type='sine';
+    o.frequency.value=freq*mult;
+    o.detune.value=(mult-1)*4; // tiny shimmer
+    const og=audioCtx.createGain();
+    og.gain.value=v;
+    o.connect(og);og.connect(g);
+    o.start(t);o.stop(t+dur+0.6);
+  });
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(1,t+0.04);          // soft attack
+  g.gain.exponentialRampToValueAtTime(0.0008,t+dur+0.4); // long, calm decay
+}
+function playLoop(){
+  if(!audioCtx)return;
+  const beat=0.85; // slow + tender
+  // warm I–V–vi–IV in C, arpeggiated like someone playing softly
+  const prog=[
+    {bass:NOTE.C3, arp:[NOTE.C4,NOTE.E4,NOTE.G4,NOTE.E4], top:NOTE.G4},
+    {bass:NOTE.G3, arp:[NOTE.B3,NOTE.D4,NOTE.G4,NOTE.D4], top:NOTE.D5},
+    {bass:NOTE.A3, arp:[NOTE.C4,NOTE.E4,NOTE.A4,NOTE.E4], top:NOTE.E5},
+    {bass:NOTE.F3, arp:[NOTE.A3,NOTE.C4,NOTE.F4,NOTE.C4], top:NOTE.C5}
+  ];
+  let cursor=0;
+  prog.forEach((bar,bi)=>{
+    piano(bar.bass, cursor, beat*4, 0.26);          // soft sustained bass
+    piano(bar.bass/2, cursor, beat*4, 0.10);        // sub octave warmth
+    bar.arp.forEach((n,i)=>{
+      piano(n, cursor+i*beat, beat*1.8, 0.13);      // gentle rolling chord
+    });
+    // a soft melody note that lingers on the 2nd half of the bar
+    piano(bar.top, cursor+beat*2+0.1, beat*2, 0.16);
+    cursor+=beat*4;
+  });
+  const loopLen=cursor*1000;
+  musicTimers.push(setTimeout(playLoop, loopLen));
+}
+function stopMusic(){musicTimers.forEach(clearTimeout);musicTimers=[];}
+
+/* ============ scene engine (TAP TO ADVANCE) ============ */
+const stage=document.getElementById('stage');
+const ctrls=document.getElementById('ctrls');
+const hint=document.getElementById('hint');
+let liveTimers=[];
+function clearLive(){liveTimers.forEach(t=>{clearTimeout(t);clearInterval(t);});liveTimers=[];}
+function at(ms,fn){const id=setTimeout(fn,ms);liveTimers.push(id);return id;}
+
+function makeScene(){const s=document.createElement('div');s.className='scene';stage.appendChild(s);return s;}
+function showScene(s){requestAnimationFrame(()=>s.classList.add('show'));}
+function letters(text){
+  const p=document.createElement('div');p.className='phrase glow';
+  [...text].forEach((ch,i)=>{
+    const span=document.createElement('span');
+    span.className='ltr';
+    span.style.animationDelay=(i*0.09)+'s';
+    span.textContent=ch===' '? ' ':ch;
+    p.appendChild(span);
+  });
+  return p;
+}
+
+const PHOTO_SRC='us.png'; // save your minecraft screenshot here as us.png
+
+/* ---- each scene is a builder function; tap goes to the next ---- */
+const scenes=[
+
+  /* Scene 1: words fly in */
+  ()=>{
+    const s=makeScene();
+    s.appendChild(letters('I love you'));
+    s.appendChild(letters('so much'));
+    s.appendChild(letters('Siham'));
+    showScene(s);
+  },
+
+  /* Scene 2: typing effect -> I.L.Y.S.M */
+  ()=>{
+    const s=makeScene();
+    const cap=document.createElement('div');
+    cap.style.opacity=.78;cap.style.fontSize='clamp(15px,4vw,22px)';
+    cap.style.lineHeight='1.5';cap.style.marginBottom='6px';
+    cap.innerHTML='um definitly not enough for u mama<br>so here, watch —';
+    const big=document.createElement('div');
+    big.id='compress';big.className='glow';
+    const caret=document.createElement('span');caret.className='caret';
+    big.appendChild(caret);
+    s.appendChild(cap);s.appendChild(big);
+    showScene(s);
+    typewriter(big,caret,'I.L.Y.S.M',150);
+  },
+
+  /* Scene 3: lots of M's */
+  ()=>{
+    const s=makeScene();
+    const head=document.createElement('div');
+    head.className='glow';head.style.fontSize='clamp(22px,6vw,40px)';
+    head.style.fontWeight='800';
+    head.textContent='ilysmmmmm';
+    const m=document.createElement('div');
+    m.className='mwrap';m.textContent='M';
+    s.appendChild(head);s.appendChild(m);
+    showScene(s);
+    let count=1;
+    const grow=setInterval(()=>{
+      count++; m.textContent+='M';
+      if(count>=70){clearInterval(grow);}
+    },50);
+    liveTimers.push(grow);
+  },
+
+  /* Scenes: reasons (chatting tone, from Abood) */
+  ...[
+    {e:'👀', t:'your eyes', s:'those black eyes get me every time, i forget what i was saying'},
+    {e:'💋', t:'your lips', s:'and that smile?? yummy lips fr'},
+    {e:'🖤', t:'your hair', s:'black, perfect, every single hair'},
+    {e:'🐦', t:'how you love birds', s:'W3W3 LOL'},
+    {e:'⛏️', t:'mining with you', s:'me + you in the cave + 400 and fucking dyin from creepers and shi'}
+  ].map(r=>()=>{
+    const s=makeScene();
+    const tx=document.createElement('div');tx.className='reason glow';
+    tx.innerHTML='i love '+r.t+'<small>'+r.s+'</small>';
+    s.appendChild(tx);
+    showScene(s);
+  }),
+
+  /* Scene: the joke */
+  ()=>{
+    const s=makeScene();
+    s.innerHTML=
+      '<div class="reason glow">my favorite ching chong omg chinese ahh</div>'+
+      '<div style="opacity:.85;font-size:clamp(15px,4vw,24px);line-height:1.6;">'+
+        'ilysm u like the best looking ever even if chinese<br>'+
+
+        '<span style="opacity:.7;font-size:.85em;"> Algeria x beijing crossover</span>'+
+      '</div>';
+    showScene(s);
+  },
+
+
+  /* Scene: minecraft us */
+  ()=>{
+    const s=makeScene();
+    s.innerHTML=
+      '<div class="tag">&lt;arrows&gt; &amp; Abood, forever ⛏️🏹</div>'+
+      '<div class="mc" id="pixhearts"></div>';
+    const img=document.createElement('img');
+    img.className='photo';img.src=PHOTO_SRC;img.alt='us in minecraft';
+    img.onerror=function(){
+      const fb=document.createElement('div');
+      fb.className='photoFallback';
+      fb.innerHTML='⛏️ &lt;3<br>save your minecraft screenshot<br>as <b>us.png</b> in this folder<br>and it shows up right here 💚';
+      img.replaceWith(fb);
+    };
+    s.appendChild(img);
+    showScene(s);
+    const ph=s.querySelector('#pixhearts');
+    for(let i=0;i<8;i++) ph.appendChild(pixHeart());
+  },
+
+  /* Final note */
+  ()=>{
+    const s=makeScene();
+    s.innerHTML=
+      '<div class="big glow">i love you so much, baby omg</div>'+
+      '<div id="finalNote">'+
+        'i know i can\'t always tell what\'s making you sad, and i wish i could just '+
+        'hug u but ur ass is too far. i can\'t. but here\'s what i can do: a dumb '+
+        'website cause thats what im good for. um lmk if u want smth else lwk'+
+        'youre genuinly the best thing ever id do anth for u<br><br>'+
+        'you\'re my favourite person to ever be a person and no competition lol, '+
+        'and the prettiest girl i ever seen and WILL ever see.<br><br>'+
+        ' i\'m so glad you are part of my life, you make it so much better mama<br><br>'+
+        '<div class="sig">— Abood (ur good boy), always love u</div>'+
+      '</div>'+
+      '<button class="ctl" id="againBtn" style="margin-top:10px;">↺ play it again</button>';
+    showScene(s);
+    const rain=setInterval(spawnHeart,250);
+    liveTimers.push(rain);
+    const ab=s.querySelector('#againBtn');
+    ab.onclick=function(ev){ev.stopPropagation();idx=-1;next();};
+  }
+];
+
+let idx=-1, transitioning=false;
+function next(){
+  if(transitioning) return;
+  if(idx>=scenes.length-1){ return; } // already at end (final scene has its own button)
+  transitioning=true;
+  clearLive();
+  const old=[...stage.children];
+  old.forEach(o=>o.classList.remove('show'));
+  idx++;
+  scenes[idx]();
+  old.forEach(o=>setTimeout(()=>o.remove(),900));
+  // toggle the tap hint (hide on last scene)
+  if(idx>=scenes.length-1){ hint.classList.remove('on'); }
+  else { hint.classList.remove('on'); setTimeout(()=>hint.classList.add('on'),1400); }
+  setTimeout(()=>{transitioning=false;},650);
+}
+
+function pixHeart(){
+  const c=document.createElement('canvas');
+  c.width=11;c.height=10;c.className='pixheart';
+  const x=c.getContext('2d');
+  const S='#ff6b76', K='#7a1f27';
+  const grid=[
+    "0110110",
+    "1221221",
+    "1222221",
+    "1222221",
+    "0122210",
+    "0012100",
+    "0001000"
+  ];
+  const map={'0':null,'1':K,'2':S};
+  for(let y=0;y<grid.length;y++)for(let xx=0;xx<grid[y].length;xx++){
+    const v=grid[y][xx];if(map[v]){x.fillStyle=map[v];x.fillRect(xx+2,y+1,1,1);}
+  }
+  return c;
+}
+
+/* typewriter effect (types text before the caret) */
+function typewriter(el,caret,text,speed,done){
+  let i=0;
+  const tick=setInterval(()=>{
+    if(i>=text.length){clearInterval(tick); if(done)done(); return;}
+    const ch=document.createTextNode(text[i]);
+    el.insertBefore(ch,caret);
+    i++;
+  },speed);
+  liveTimers.push(tick);
+}
+
+/* ============ controls ============ */
+document.getElementById('startBtn').onclick=function(){
+  const st=document.getElementById('start');
+  st.style.transition='opacity .8s';
+  st.style.opacity='0';
+  setTimeout(()=>st.remove(),800);
+  initAudio();
+  playLoop();
+  stage.classList.add('on');
+  ctrls.classList.add('on');
+  next(); // show first scene
+};
+
+// tap anywhere on the stage advances
+stage.addEventListener('click',()=>{ if(stage.classList.contains('on')) next(); });
+
+document.getElementById('muteBtn').onclick=function(ev){
+  ev.stopPropagation();
+  if(!audioCtx)return;
+  muted=!muted;
+  master.gain.linearRampToValueAtTime(muted?0:0.62, audioCtx.currentTime+0.3);
+  this.textContent=muted?'🔇':'🔊';
+};
+document.getElementById('replayBtn').onclick=function(ev){ev.stopPropagation();idx=-1;next();};
+</script>
+</body>
+</html>
